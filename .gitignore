@@ -1,0 +1,11 @@
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.csv
+*.parquet
+*.sqlite
+*.duckdb
+data/
+.venv/
+__pycache__/
+node_modules/
