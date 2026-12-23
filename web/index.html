@@ -23,21 +23,24 @@
       <section class="map-panel" aria-labelledby="map-heading">
         <div class="panel-heading">
           <div>
-            <p class="eyebrow">OCCUPIED 200-UNIT CELLS</p>
+            <p class="eyebrow">MAP OVERVIEW</p>
             <h2 id="map-heading">Lotus map</h2>
           </div>
-          <p class="orientation">Screen right <b>+y</b><br>Screen up <b>+x</b></p>
+          <p id="map-status" class="status" role="status">Loading map data…</p>
         </div>
         <div class="map-frame">
           <svg id="map" role="img" aria-label="Lotus map with bomb sites and tell spots" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid meet">
             <title>Lotus map</title>
-            <desc>Map orientation: positive y points right and positive x points up.</desc>
+            <desc>Bomb sites and repeated player positions on Lotus.</desc>
             <g id="cells-layer"></g>
-            <g id="sites-layer"></g>
             <g id="tells-layer"></g>
+            <g id="sites-layer"></g>
           </svg>
         </div>
-        <p id="map-status" class="status" role="status">Loading map data…</p>
+        <section id="details" class="details" aria-live="polite">
+          <h3>Select a tell</h3>
+          <p>Choose an entry to highlight its player spot and see the round counts.</p>
+        </section>
       </section>
 
       <aside class="tells-panel" aria-labelledby="tells-heading">
@@ -49,10 +52,7 @@
           <span id="tell-total" class="tell-total">—</span>
         </div>
         <div id="tell-list" class="tell-list" aria-label="Tell list"></div>
-        <section id="details" class="details" aria-live="polite">
-          <h3>Select a tell</h3>
-          <p>Choose an entry to highlight its player spot and see the round counts.</p>
-        </section>
+        <button id="show-all" class="show-all" type="button" hidden>Show all</button>
       </aside>
     </main>
     <footer>Counts are rounds observed / eligible defence rounds. No player names or raw cast events are shown.</footer>

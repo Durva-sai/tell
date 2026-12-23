@@ -4,12 +4,15 @@ const cellsLayer = document.querySelector("#cells-layer");
 const sitesLayer = document.querySelector("#sites-layer");
 const tellsLayer = document.querySelector("#tells-layer");
 const listElement = document.querySelector("#tell-list");
+const showAllButton = document.querySelector("#show-all");
 const detailsElement = document.querySelector("#details");
 const totalElement = document.querySelector("#tell-total");
 const statusElement = document.querySelector("#map-status");
 
 let data;
 let selectedIndex = -1;
+let showAllTells = false;
+const INITIAL_TELL_COUNT = 8;
 
 function svgElement(name, attributes = {}) {
   const element = document.createElementNS(SVG_NS, name);
@@ -19,6 +22,17 @@ function svgElement(name, attributes = {}) {
 
 function screenPoint(point) {
   return { x: Number(point.y), y: -Number(point.x) };
+}
+
+function mapUnitsPerPixel() {
+  const [,, width, height] = mapElement.getAttribute("viewBox").trim().split(/\s+/).map(Number);
+  const bounds = mapElement.getBoundingClientRect();
+  const scale = Math.min(bounds.width / width, bounds.height / height);
+  return scale > 0 ? 1 / scale : 1;
+}
+
+function visibleTells() {
+  return showAllTells ? data.tells : data.tells.slice(0, INITIAL_TELL_COUNT);
 }
 
 function renderMap() {
@@ -34,9 +48,9 @@ function renderMap() {
     const screen = screenPoint(point);
     bounds.push([screen.x, screen.y]);
   }
-  const padding = size * 2;
+  const padding = Math.max(size * 2, 1000);
   const minX = Math.min(...bounds.map(point => point[0])) - padding;
-  const maxX = Math.max(...bounds.map(point => point[0])) + padding;
+  const maxX = Math.max(...bounds.map(point => point[0])) + padding + 3600;
   const minY = Math.min(...bounds.map(point => point[1])) - padding;
   const maxY = Math.max(...bounds.map(point => point[1])) + padding;
   mapElement.setAttribute("viewBox", `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
@@ -52,39 +66,100 @@ function renderMap() {
     }));
   }
 
+  const unitsPerPixel = mapUnitsPerPixel();
   sitesLayer.replaceChildren();
   for (const site of data.sites) {
     const point = screenPoint(site);
-    sitesLayer.append(svgElement("circle", { class: "site-marker", cx: point.x, cy: point.y, r: size * 0.19 }));
-    const label = svgElement("text", { class: "site-label", x: point.x, y: point.y });
+    sitesLayer.append(svgElement("circle", { class: "site-marker", cx: point.x, cy: point.y, r: 23 * unitsPerPixel }));
+    const label = svgElement("text", {
+      class: "site-label",
+      x: point.x,
+      y: point.y,
+      "font-size": 30 * unitsPerPixel,
+    });
     label.textContent = site.label;
     sitesLayer.append(label);
   }
-  renderTellMarkers(size);
+  renderTellMarkers();
 }
 
-function renderTellMarkers(size = Number(data.grid_size) || 200) {
+function renderTellMarkers() {
+  const unitsPerPixel = mapUnitsPerPixel();
   tellsLayer.replaceChildren();
-  data.tells.forEach((tell, index) => {
+  visibleTells().forEach((tell, index) => {
     const point = screenPoint(tell.spot);
-    const marker = svgElement("circle", {
-      class: `tell-marker${index === selectedIndex ? " selected" : ""}`,
-      cx: point.x,
-      cy: point.y,
-      r: size * (index === selectedIndex ? 0.28 : 0.19),
+    const selected = index === selectedIndex;
+    const markerGroup = svgElement("g", {
+      class: "tell-marker-group",
       tabindex: "0",
       role: "button",
-      "aria-label": `${tell.agent} ${tell.ability}, ${tell.area}`,
+      "aria-label": `${tellName(tell)}, ${tell.area}`,
     });
-    marker.addEventListener("click", () => selectTell(index));
-    marker.addEventListener("keydown", event => {
+    if (selected) {
+      markerGroup.append(svgElement("circle", {
+        class: "tell-marker-halo",
+        cx: point.x,
+        cy: point.y,
+        r: 14 * unitsPerPixel,
+      }));
+    }
+    const marker = svgElement("circle", {
+      class: `tell-marker${selected ? " selected" : ""}`,
+      cx: point.x,
+      cy: point.y,
+      r: (selected ? 10 : 5) * unitsPerPixel,
+    });
+    markerGroup.append(marker);
+    if (selected) {
+      const label = svgElement("text", {
+        class: "tell-marker-label",
+        x: point.x + 19 * unitsPerPixel,
+        y: point.y,
+        "font-size": 14 * unitsPerPixel,
+        "dominant-baseline": "central",
+      });
+      label.textContent = displayName(tell.ability);
+      markerGroup.append(label);
+    }
+    markerGroup.addEventListener("click", () => selectTell(index));
+    markerGroup.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         selectTell(index);
       }
     });
-    tellsLayer.append(marker);
+    tellsLayer.append(markerGroup);
   });
+}
+
+function displayName(value) {
+  return String(value)
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .replace(/\b\w/g, character => character.toUpperCase());
+}
+
+function tellName(tell) {
+  return `${displayName(tell.agent)}: ${displayName(tell.ability)}`;
+}
+
+function tellTrend(tell) {
+  const older = tell.older;
+  const newer = tell.newer;
+  if (!older.total || !newer.total) return "Held";
+
+  const difference = newer.count * older.total - older.count * newer.total;
+  if (Math.abs(difference) * 10 < newer.total * older.total) return "Held";
+  return difference > 0 ? "Grew" : "Faded";
+}
+
+function trendBadge(tell) {
+  const label = tellTrend(tell);
+  const badge = document.createElement("span");
+  badge.className = `trend trend-${label.toLowerCase()}`;
+  badge.textContent = label;
+  return badge;
 }
 
 function countCard(label, value) {
@@ -103,20 +178,27 @@ function countCard(label, value) {
 function renderDetails(tell) {
   detailsElement.replaceChildren();
   const heading = document.createElement("h3");
-  heading.textContent = `${tell.agent} · ${tell.ability}`;
+  heading.textContent = tellName(tell);
   const area = document.createElement("p");
-  area.textContent = `${tell.area} · player stood at x ${tell.spot.x}, y ${tell.spot.y}`;
+  area.className = "tell-area";
+  area.textContent = tell.area;
+  const newer = document.createElement("p");
+  newer.className = "newer-summary";
+  newer.textContent = `Newer: ${tell.newer.count} of ${tell.newer.total} rounds `;
+  newer.append(trendBadge(tell));
   const counts = document.createElement("div");
   counts.className = "count-grid";
   for (const label of ["older", "newer", "pistol", "low", "full"]) {
     counts.append(countCard(label, tell[label]));
   }
-  detailsElement.append(heading, area, counts);
+  detailsElement.append(heading, area, newer, counts);
 }
 
 function renderList() {
   listElement.replaceChildren();
-  totalElement.textContent = `${data.tells.length} tells`;
+  totalElement.textContent = `Top ${Math.min(INITIAL_TELL_COUNT, data.tells.length)} of ${data.tells.length}`;
+  showAllButton.hidden = data.tells.length <= INITIAL_TELL_COUNT;
+  showAllButton.textContent = showAllTells ? "Show top 8" : "Show all";
   if (!data.tells.length) {
     const empty = document.createElement("p");
     empty.className = "empty-list";
@@ -125,22 +207,38 @@ function renderList() {
     return;
   }
 
-  data.tells.forEach((tell, index) => {
+  visibleTells().forEach((tell, index) => {
     const button = document.createElement("button");
     button.className = "tell-button";
     button.type = "button";
     button.setAttribute("aria-pressed", String(index === selectedIndex));
     const title = document.createElement("span");
     title.className = "tell-title";
-    title.textContent = `${tell.agent} · ${tell.ability}`;
+    title.textContent = tellName(tell);
     const area = document.createElement("span");
     area.className = "tell-area";
     area.textContent = tell.area;
-    button.append(title, area);
+    const meta = document.createElement("span");
+    meta.className = "tell-meta";
+    const newer = document.createElement("span");
+    newer.className = "tell-newer";
+    newer.textContent = `Newer ${tell.newer.count} of ${tell.newer.total}`;
+    meta.append(area, newer, trendBadge(tell));
+    button.append(title, meta);
     button.addEventListener("click", () => selectTell(index));
     listElement.append(button);
   });
 }
+
+showAllButton.addEventListener("click", () => {
+  showAllTells = !showAllTells;
+  if (!showAllTells && selectedIndex >= INITIAL_TELL_COUNT) selectedIndex = 0;
+  renderList();
+  if (selectedIndex >= 0) {
+    renderDetails(data.tells[selectedIndex]);
+    renderTellMarkers();
+  }
+});
 
 function selectTell(index) {
   selectedIndex = index;
@@ -157,7 +255,7 @@ async function loadData() {
     data = await response.json();
     renderMap();
     renderList();
-    statusElement.textContent = `${data.cells.length} occupied cells · ${data.sites.length} bomb sites`;
+    statusElement.textContent = "Select a tell to highlight its player position.";
     if (data.tells.length) selectTell(0);
   } catch (error) {
     statusElement.classList.add("error");
