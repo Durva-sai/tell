@@ -2,6 +2,7 @@
   "map": "pearl",
   "team": "Cloud9 GC",
   "side": "defender",
+  "games": 2,
   "grid_size": 200,
   "cells": [
     {
@@ -1975,12 +1976,12 @@
   ],
   "sites": [
     {
-      "label": "1",
+      "label": "B",
       "x": 6854,
       "y": -4002
     },
     {
-      "label": "2",
+      "label": "A",
       "x": 7662,
       "y": 4433
     }
@@ -1989,7 +1990,7 @@
     {
       "agent": "vyse",
       "ability": "razorvine",
-      "area": "site 1",
+      "area": "B site",
       "spot": {
         "x": 6422,
         "y": -4237
@@ -2018,7 +2019,7 @@
     {
       "agent": "fade",
       "ability": "prowler",
-      "area": "toward site 2",
+      "area": "toward A",
       "spot": {
         "x": 5788,
         "y": 2577
@@ -2047,7 +2048,7 @@
     {
       "agent": "vyse",
       "ability": "shear",
-      "area": "site 1",
+      "area": "B site",
       "spot": {
         "x": 6032,
         "y": -4207
@@ -2076,7 +2077,7 @@
     {
       "agent": "astra",
       "ability": "nebula-dissipate",
-      "area": "site 2",
+      "area": "A site",
       "spot": {
         "x": 6959,
         "y": 4184
@@ -2105,7 +2106,7 @@
     {
       "agent": "astra",
       "ability": "stars",
-      "area": "site 2",
+      "area": "A site",
       "spot": {
         "x": 6808,
         "y": 4301
@@ -2134,7 +2135,7 @@
     {
       "agent": "astra",
       "ability": "stars",
-      "area": "toward site 2",
+      "area": "toward A",
       "spot": {
         "x": 9195,
         "y": 3254
@@ -2163,7 +2164,7 @@
     {
       "agent": "fade",
       "ability": "haunt",
-      "area": "toward site 2",
+      "area": "toward A",
       "spot": {
         "x": 6680,
         "y": 3098
@@ -2192,7 +2193,7 @@
     {
       "agent": "neon",
       "ability": "high-gear",
-      "area": "toward site 2",
+      "area": "toward A",
       "spot": {
         "x": 8704,
         "y": 1564

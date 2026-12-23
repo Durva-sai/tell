@@ -13,7 +13,8 @@ GRID_SIZE = 200
 
 # Site letters from left to right, attacker spawn at the bottom.
 # Add a map here only after checking it against a labelled map.
-LETTERS = {"lotus": "CBA"}
+LETTERS = {"haven": "CBA", "lotus": "CBA", "pearl": "BA",
+           "split": "BA", "summit": "BA"}
 THREE_SITES = {"haven", "lotus"}
 WEB = Path(__file__).resolve().parent / "web"
 
@@ -141,6 +142,7 @@ payload = {
     "map": name,
     "team": "Cloud9 GC",
     "side": "defender",
+    "games": len(games),
     "grid_size": GRID_SIZE,
     "cells": cells,
     "sites": [

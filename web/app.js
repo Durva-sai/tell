@@ -297,7 +297,11 @@ async function loadData(name) {
     data = await response.json();
     renderMap();
     renderList();
-    statusElement.textContent = "Select a tell to highlight its player position.";
+    const small = data.games < 5;
+    statusElement.classList.toggle("error", small);
+    statusElement.textContent = small
+      ? `Small sample: only ${data.games} games. Treat these as leads, not proven habits.`
+      : `${data.games} games. Select a tell to highlight its player position.`;
     if (data.tells.length) selectTell(0);
   } catch (error) {
     statusElement.classList.add("error");

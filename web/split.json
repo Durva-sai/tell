@@ -2,6 +2,7 @@
   "map": "split",
   "team": "Cloud9 GC",
   "side": "defender",
+  "games": 2,
   "grid_size": 200,
   "cells": [
     {
@@ -1491,12 +1492,12 @@
   ],
   "sites": [
     {
-      "label": "1",
+      "label": "B",
       "x": 6773,
       "y": -2303
     },
     {
-      "label": "2",
+      "label": "A",
       "x": 7083,
       "y": 7654
     }
@@ -1505,7 +1506,7 @@
     {
       "agent": "viper",
       "ability": "toxic-screen",
-      "area": "toward site 1",
+      "area": "toward B",
       "spot": {
         "x": 6342,
         "y": 1208
@@ -1534,7 +1535,7 @@
     {
       "agent": "viper",
       "ability": "poison-cloud",
-      "area": "toward site 1",
+      "area": "toward B",
       "spot": {
         "x": 4808,
         "y": 752
@@ -1563,7 +1564,7 @@
     {
       "agent": "fade",
       "ability": "haunt",
-      "area": "toward site 2",
+      "area": "toward A",
       "spot": {
         "x": 6370,
         "y": 5524
@@ -1592,7 +1593,7 @@
     {
       "agent": "viper",
       "ability": "poison-cloud",
-      "area": "toward site 1",
+      "area": "toward B",
       "spot": {
         "x": 5219,
         "y": 2142

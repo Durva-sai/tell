@@ -2,6 +2,7 @@
   "map": "lotus",
   "team": "Cloud9 GC",
   "side": "defender",
+  "games": 7,
   "grid_size": 200,
   "cells": [
     {

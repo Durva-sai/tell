@@ -2,6 +2,7 @@
   "map": "haven",
   "team": "Cloud9 GC",
   "side": "defender",
+  "games": 4,
   "grid_size": 200,
   "cells": [
     {
@@ -2491,17 +2492,17 @@
   ],
   "sites": [
     {
-      "label": "1",
+      "label": "C",
       "x": 9241,
       "y": -2514
     },
     {
-      "label": "2",
+      "label": "B",
       "x": 9038,
       "y": 1942
     },
     {
-      "label": "3",
+      "label": "A",
       "x": 9374,
       "y": 6333
     }
@@ -2510,7 +2511,7 @@
     {
       "agent": "cypher",
       "ability": "cyber-cage",
-      "area": "site 1",
+      "area": "C site",
       "spot": {
         "x": 8121,
         "y": -2299
@@ -2539,7 +2540,7 @@
     {
       "agent": "cypher",
       "ability": "cyber-cage",
-      "area": "site 1",
+      "area": "C site",
       "spot": {
         "x": 8917,
         "y": -2506
@@ -2568,7 +2569,7 @@
     {
       "agent": "cypher",
       "ability": "trapwire",
-      "area": "site 1",
+      "area": "C site",
       "spot": {
         "x": 8719,
         "y": -2578
@@ -2597,7 +2598,7 @@
     {
       "agent": "cypher",
       "ability": "spycam",
-      "area": "site 1",
+      "area": "C site",
       "spot": {
         "x": 8633,
         "y": -1772
@@ -2626,7 +2627,7 @@
     {
       "agent": "omen",
       "ability": "dark-cover",
-      "area": "site 2",
+      "area": "B site",
       "spot": {
         "x": 8477,
         "y": 962
@@ -2655,7 +2656,7 @@
     {
       "agent": "fade",
       "ability": "haunt",
-      "area": "toward site 3",
+      "area": "toward A",
       "spot": {
         "x": 7321,
         "y": 6600
@@ -2684,7 +2685,7 @@
     {
       "agent": "fade",
       "ability": "seize",
-      "area": "toward site 3",
+      "area": "toward A",
       "spot": {
         "x": 7336,
         "y": 6534
@@ -2713,7 +2714,7 @@
     {
       "agent": "omen",
       "ability": "dark-cover",
-      "area": "toward site 3",
+      "area": "toward A",
       "spot": {
         "x": 8045,
         "y": 5299
@@ -2742,7 +2743,7 @@
     {
       "agent": "cypher",
       "ability": "spycam",
-      "area": "site 1",
+      "area": "C site",
       "spot": {
         "x": 7853,
         "y": -2407
@@ -2771,7 +2772,7 @@
     {
       "agent": "cypher",
       "ability": "spycam",
-      "area": "site 1",
+      "area": "C site",
       "spot": {
         "x": 9368,
         "y": -2616
@@ -2800,7 +2801,7 @@
     {
       "agent": "cypher",
       "ability": "trapwire",
-      "area": "site 1",
+      "area": "C site",
       "spot": {
         "x": 9431,
         "y": -2641
@@ -2829,7 +2830,7 @@
     {
       "agent": "cypher",
       "ability": "trapwire",
-      "area": "site 1",
+      "area": "C site",
       "spot": {
         "x": 8310,
         "y": -2029
@@ -2858,7 +2859,7 @@
     {
       "agent": "omen",
       "ability": "dark-cover",
-      "area": "site 2",
+      "area": "B site",
       "spot": {
         "x": 9199,
         "y": 2371

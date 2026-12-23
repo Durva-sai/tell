@@ -2,6 +2,7 @@
   "map": "summit",
   "team": "Cloud9 GC",
   "side": "defender",
+  "games": 3,
   "grid_size": 200,
   "cells": [
     {
@@ -1999,12 +2000,12 @@
   ],
   "sites": [
     {
-      "label": "1",
+      "label": "B",
       "x": 8794,
       "y": 1297
     },
     {
-      "label": "2",
+      "label": "A",
       "x": 7332,
       "y": 11268
     }
@@ -2013,7 +2014,7 @@
     {
       "agent": "viper",
       "ability": "toxic-screen",
-      "area": "site 2",
+      "area": "A site",
       "spot": {
         "x": 8142,
         "y": 11855
@@ -2042,7 +2043,7 @@
     {
       "agent": "viper",
       "ability": "poison-cloud",
-      "area": "site 2",
+      "area": "A site",
       "spot": {
         "x": 8018,
         "y": 10178
@@ -2071,7 +2072,7 @@
     {
       "agent": "deadlock",
       "ability": "sonic-sensor",
-      "area": "site 1",
+      "area": "B site",
       "spot": {
         "x": 8028,
         "y": 1153
@@ -2100,7 +2101,7 @@
     {
       "agent": "fade",
       "ability": "prowler",
-      "area": "toward site 2",
+      "area": "toward A",
       "spot": {
         "x": 6946,
         "y": 7707
@@ -2129,7 +2130,7 @@
     {
       "agent": "deadlock",
       "ability": "sonic-sensor",
-      "area": "site 1",
+      "area": "B site",
       "spot": {
         "x": 7550,
         "y": 841
@@ -2158,7 +2159,7 @@
     {
       "agent": "omen",
       "ability": "dark-cover",
-      "area": "toward site 2",
+      "area": "toward A",
       "spot": {
         "x": 8452,
         "y": 8420
@@ -2187,7 +2188,7 @@
     {
       "agent": "neon",
       "ability": "high-gear",
-      "area": "toward site 2",
+      "area": "toward A",
       "spot": {
         "x": 8623,
         "y": 6535
@@ -2216,7 +2217,7 @@
     {
       "agent": "omen",
       "ability": "dark-cover",
-      "area": "toward site 1",
+      "area": "toward B",
       "spot": {
         "x": 7557,
         "y": 2693
@@ -2245,7 +2246,7 @@
     {
       "agent": "deadlock",
       "ability": "sonic-sensor",
-      "area": "toward site 2",
+      "area": "toward A",
       "spot": {
         "x": 7822,
         "y": 9703
@@ -2274,7 +2275,7 @@
     {
       "agent": "fade",
       "ability": "prowler",
-      "area": "toward site 1",
+      "area": "toward B",
       "spot": {
         "x": 7071,
         "y": 5184
@@ -2303,7 +2304,7 @@
     {
       "agent": "deadlock",
       "ability": "gravnet",
-      "area": "site 1",
+      "area": "B site",
       "spot": {
         "x": 7897,
         "y": 2068
@@ -2332,7 +2333,7 @@
     {
       "agent": "deadlock",
       "ability": "sonic-sensor",
-      "area": "site 1",
+      "area": "B site",
       "spot": {
         "x": 9000,
         "y": 856
@@ -2361,7 +2362,7 @@
     {
       "agent": "neon",
       "ability": "high-gear",
-      "area": "toward site 1",
+      "area": "toward B",
       "spot": {
         "x": 8627,
         "y": 5694
@@ -2390,7 +2391,7 @@
     {
       "agent": "omen",
       "ability": "dark-cover",
-      "area": "toward site 1",
+      "area": "toward B",
       "spot": {
         "x": 7423,
         "y": 3896
