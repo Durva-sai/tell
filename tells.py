@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pandas as pd
 
-TEAM_FILE = "data/cloud9_gc_casts.csv"
 RADIUS = 500      # game units (5 m): casts this close count as the same spot
 MIN_ROUNDS = 4    # ignore anything seen fewer times in the older games
 GRID_SIZE = 200
@@ -16,9 +15,14 @@ GRID_SIZE = 200
 LETTERS = {"haven": "CBA", "lotus": "CBA", "pearl": "BA",
            "split": "BA", "summit": "BA"}
 THREE_SITES = {"haven", "lotus"}
-WEB = Path(__file__).resolve().parent / "web"
 
 name = sys.argv[1] if len(sys.argv) > 1 else "lotus"
+TEAM = sys.argv[2] if len(sys.argv) > 2 else "Cloud9 GC"
+SLUG = TEAM.lower().replace(" ", "_")
+TEAM_FILE = f"data/{SLUG}_casts.csv"
+ROOT = Path(__file__).resolve().parent / "web"
+WEB = ROOT / SLUG
+(WEB / f"{name}.json").unlink(missing_ok=True)  # never leave an outdated page
 marks = pd.read_csv(TEAM_FILE.replace("casts", "marks"))
 marks = marks[marks["map"] == name]
 if marks.empty:
@@ -140,9 +144,11 @@ else:
 
 payload = {
     "map": name,
-    "team": "Cloud9 GC",
+    "team": TEAM,
     "side": "defender",
     "games": len(games),
+    "first": df.date.min(),
+    "last": df.date.max(),
     "grid_size": GRID_SIZE,
     "cells": cells,
     "sites": [
@@ -159,8 +165,10 @@ if not results:
     sys.exit(0)  # too little data: no page for this map
 out_path.parent.mkdir(parents=True, exist_ok=True)
 out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-print(f"{len(results)} tells -> {out_path.relative_to(Path(__file__).resolve().parent)}")
-# The web page lists every map that has at least one tell
-ready = [p.stem for p in sorted(WEB.glob("*.json"))
-         if p.stem != "maps" and json.loads(p.read_text(encoding="utf-8"))["tells"]]
-(WEB / "maps.json").write_text(json.dumps(ready) + "\n", encoding="utf-8")
+print(f"{len(results)} tells -> {out_path.relative_to(ROOT.parent)}")
+# teams.json tells the web page which teams and maps exist
+index_path = ROOT / "teams.json"
+index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {}
+maps = sorted(set(index.get(SLUG, {}).get("maps", [])) | {name})
+index[SLUG] = {"name": TEAM, "maps": maps}
+index_path.write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")

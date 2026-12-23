@@ -3,6 +3,8 @@
   "team": "Cloud9 GC",
   "side": "defender",
   "games": 4,
+  "first": "2026-07-20",
+  "last": "2026-09-01",
   "grid_size": 200,
   "cells": [
     {

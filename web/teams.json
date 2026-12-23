@@ -1,0 +1,70 @@
+{
+  "cloud9": {
+    "name": "Cloud9",
+    "maps": [
+      "abyss",
+      "ascent",
+      "bind",
+      "corrode",
+      "haven",
+      "icebox",
+      "lotus",
+      "pearl"
+    ]
+  },
+  "cloud9_gc": {
+    "name": "Cloud9 GC",
+    "maps": [
+      "haven",
+      "lotus",
+      "pearl",
+      "split",
+      "summit"
+    ]
+  },
+  "sentinels": {
+    "name": "Sentinels",
+    "maps": [
+      "abyss",
+      "ascent",
+      "bind",
+      "corrode",
+      "haven",
+      "icebox",
+      "lotus",
+      "pearl",
+      "split",
+      "sunset"
+    ]
+  },
+  "leviatan": {
+    "name": "Leviatan",
+    "maps": [
+      "ascent",
+      "bind",
+      "corrode",
+      "haven",
+      "icebox",
+      "lotus",
+      "pearl",
+      "split",
+      "sunset"
+    ]
+  },
+  "flyquest_red": {
+    "name": "FlyQuest Red",
+    "maps": [
+      "abyss",
+      "ascent",
+      "bind",
+      "breeze",
+      "corrode",
+      "haven",
+      "icebox",
+      "lotus",
+      "pearl",
+      "split",
+      "sunset"
+    ]
+  }
+}

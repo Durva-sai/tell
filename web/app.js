@@ -25,6 +25,11 @@ function screenPoint(point) {
   return { x: Number(point.y), y: -Number(point.x) };
 }
 
+function siteAnchor(site, unitsPerPixel) {
+  const point = screenPoint(site);
+  return { x: point.x, y: point.y - 40 * unitsPerPixel };
+}
+
 function mapUnitsPerPixel() {
   const [,, width, height] = mapElement.getAttribute("viewBox").trim().split(/\s+/).map(Number);
   const bounds = mapElement.getBoundingClientRect();
@@ -70,7 +75,7 @@ function renderMap() {
   const unitsPerPixel = mapUnitsPerPixel();
   sitesLayer.replaceChildren();
   for (const site of data.sites) {
-    const point = screenPoint(site);
+    const point = siteAnchor(site, unitsPerPixel);
     sitesLayer.append(svgElement("circle", { class: "site-marker", cx: point.x, cy: point.y, r: 23 * unitsPerPixel }));
     const label = svgElement("text", {
       class: "site-label",
@@ -150,7 +155,7 @@ function labelPosition(tell, point, unitsPerPixel) {
     );
   }
   const clearOfSites = candidate => data.sites.every(site => {
-    const center = screenPoint(site);
+    const center = siteAnchor(site, unitsPerPixel);
     const centerX = center.x / unitsPerPixel;
     const centerY = center.y / unitsPerPixel;
     const left = candidate.x / unitsPerPixel - (candidate.anchor === "end" ? width : 0);
@@ -280,24 +285,28 @@ function selectTell(index) {
   renderTellMarkers();
 }
 
-async function loadData(name) {
+async function loadData(team, name) {
   selectedIndex = -1;
   showAllTells = false;
   statusElement.classList.remove("error");
   const title = displayName(name);
-  document.title = `${title} — Cloud9 GC defence tells`;
+  const teamName = teams[team].name;
+  document.title = `${title} — ${teamName} defence tells`;
+  document.querySelector("#data-label").textContent = `${teamName} defence`;
   document.querySelector(".page-header .eyebrow").textContent = `VALORANT · ${title.toUpperCase()}`;
   document.querySelector("#map-heading").textContent = `${title} map`;
   mapElement.setAttribute("aria-label", `${title} map with bomb sites and tell spots`);
   mapElement.querySelector("title").textContent = `${title} map`;
   mapElement.querySelector("desc").textContent = `Bomb sites and repeated player positions on ${title}.`;
   try {
-    const response = await fetch(`${name}.json`);
+    const response = await fetch(`${team}/${name}.json`);
     if (!response.ok) throw new Error(`Could not load ${name}.json (${response.status})`);
     data = await response.json();
     renderMap();
     renderList();
     const small = data.games < 5;
+    document.querySelector("#data-label").textContent =
+      `${teamName} defence, ${data.first} to ${data.last}`;
     statusElement.classList.toggle("error", small);
     statusElement.textContent = small
       ? `Small sample: only ${data.games} games. Treat these as leads, not proven habits.`
@@ -316,19 +325,36 @@ async function loadData(name) {
   }
 }
 
+let teams = {};
+
+function fillMaps() {
+  const teamSelect = document.querySelector("#team-select");
+  const mapSelect = document.querySelector("#map-select");
+  const previous = mapSelect.value;
+  const maps = teams[teamSelect.value].maps;
+  mapSelect.replaceChildren(...maps.map(name => new Option(displayName(name), name)));
+  mapSelect.value = maps.includes(previous) ? previous : maps.includes("lotus") ? "lotus" : maps[0];
+  loadData(teamSelect.value, mapSelect.value);
+}
+
 async function start() {
-  const select = document.querySelector("#map-select");
-  let maps = ["lotus"];
+  const teamSelect = document.querySelector("#team-select");
+  const mapSelect = document.querySelector("#map-select");
   try {
-    const response = await fetch("maps.json");
-    if (response.ok) maps = await response.json();
+    const response = await fetch("teams.json");
+    if (!response.ok) throw new Error(`Could not load teams.json (${response.status})`);
+    teams = await response.json();
   } catch (error) {
+    statusElement.classList.add("error");
+    statusElement.textContent = "Team data is not available. Run build.py.";
     console.error(error);
+    return;
   }
-  for (const name of maps) select.add(new Option(displayName(name), name));
-  select.value = maps.includes("lotus") ? "lotus" : maps[0];
-  select.addEventListener("change", () => loadData(select.value));
-  loadData(select.value);
+  for (const [slug, team] of Object.entries(teams)) teamSelect.add(new Option(team.name, slug));
+  if (teams.cloud9) teamSelect.value = "cloud9";
+  teamSelect.addEventListener("change", fillMaps);
+  mapSelect.addEventListener("change", () => loadData(teamSelect.value, mapSelect.value));
+  fillMaps();
 }
 
 start();
