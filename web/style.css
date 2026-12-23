@@ -51,7 +51,7 @@ h3 { font-size: 1rem; margin-bottom: 8px; }
 .map-frame { background: #111a15; border: 1px solid #26372c; border-radius: 12px; flex: 1 1 auto; min-height: 0; overflow: hidden; }
 #map { display: block; height: 100%; width: 100%; }
 .map-cell { fill: #1b3024; stroke: #31523d; stroke-width: 12; vector-effect: non-scaling-stroke; }
-.site-marker { fill: #f0c776; stroke: #171d17; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.site-marker { fill: #f0c776; fill-opacity: 0.68; stroke: #171d17; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .site-label { fill: #171d17; font-weight: 900; paint-order: stroke; stroke: #f0c776; stroke-width: 2px; text-anchor: middle; dominant-baseline: central; }
 .tell-marker-group { cursor: pointer; }
 .tell-marker-group:focus-visible .tell-marker { stroke: #fff; stroke-width: 3; }

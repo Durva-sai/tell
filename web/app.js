@@ -3,6 +3,7 @@ const mapElement = document.querySelector("#map");
 const cellsLayer = document.querySelector("#cells-layer");
 const sitesLayer = document.querySelector("#sites-layer");
 const tellsLayer = document.querySelector("#tells-layer");
+const selectedTellLayer = document.querySelector("#selected-tell-layer");
 const listElement = document.querySelector("#tell-list");
 const showAllButton = document.querySelector("#show-all");
 const detailsElement = document.querySelector("#details");
@@ -86,11 +87,12 @@ function renderMap() {
 function renderTellMarkers() {
   const unitsPerPixel = mapUnitsPerPixel();
   tellsLayer.replaceChildren();
+  selectedTellLayer.replaceChildren();
   visibleTells().forEach((tell, index) => {
     const point = screenPoint(tell.spot);
     const selected = index === selectedIndex;
     const markerGroup = svgElement("g", {
-      class: "tell-marker-group",
+      class: selected ? "tell-marker-group selected-tell-group" : "tell-marker-group",
       tabindex: "0",
       role: "button",
       "aria-label": `${tellName(tell)}, ${tell.area}`,
@@ -111,10 +113,12 @@ function renderTellMarkers() {
     });
     markerGroup.append(marker);
     if (selected) {
+      const placement = labelPosition(tell, point, unitsPerPixel);
       const label = svgElement("text", {
         class: "tell-marker-label",
-        x: point.x + 19 * unitsPerPixel,
-        y: point.y,
+        x: placement.x,
+        y: placement.y,
+        "text-anchor": placement.anchor,
         "font-size": 14 * unitsPerPixel,
         "dominant-baseline": "central",
       });
@@ -128,8 +132,36 @@ function renderTellMarkers() {
         selectTell(index);
       }
     });
-    tellsLayer.append(markerGroup);
+    (selected ? selectedTellLayer : tellsLayer).append(markerGroup);
   });
+}
+
+function labelPosition(tell, point, unitsPerPixel) {
+  const label = displayName(tell.ability);
+  const width = Math.max(14, label.length * 14 * 0.75) + 4;
+  const height = 14 * 1.35 + 4;
+  const candidates = [];
+  for (const offset of [34, 48, 68, 96, 140, 200]) {
+    candidates.push(
+      { x: point.x + offset * unitsPerPixel, y: point.y, anchor: "start" },
+      { x: point.x - offset * unitsPerPixel, y: point.y, anchor: "end" },
+      { x: point.x, y: point.y - (offset + height / 2) * unitsPerPixel, anchor: "middle" },
+      { x: point.x, y: point.y + (offset + height / 2) * unitsPerPixel, anchor: "middle" },
+    );
+  }
+  const clearOfSites = candidate => data.sites.every(site => {
+    const center = screenPoint(site);
+    const centerX = center.x / unitsPerPixel;
+    const centerY = center.y / unitsPerPixel;
+    const left = candidate.x / unitsPerPixel - (candidate.anchor === "end" ? width : 0);
+    const right = left + width;
+    const top = candidate.y / unitsPerPixel - height / 2;
+    const bottom = top + height;
+    const nearestX = Math.max(left, Math.min(centerX, right));
+    const nearestY = Math.max(top, Math.min(centerY, bottom));
+    return Math.hypot(nearestX - centerX, nearestY - centerY) > 27;
+  });
+  return candidates.find(clearOfSites) || candidates[candidates.length - 1];
 }
 
 function displayName(value) {
