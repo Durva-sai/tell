@@ -1,10 +1,15 @@
 """Find repeated early defensive casts and check them on later games."""
+import json
+import math
 import sys
+from pathlib import Path
+
 import pandas as pd
 
 TEAM_FILE = "data/cloud9_gc_casts.csv"
 RADIUS = 500      # game units (5 m): casts this close count as the same spot
 MIN_ROUNDS = 4    # ignore anything seen fewer times in the older games
+GRID_SIZE = 200
 
 # Bomb site centres, estimated from plant positions
 SITES = {"lotus": {"A": (7707, 6162), "B": (6676, 159), "C": (6390, -4768)}}
@@ -25,8 +30,24 @@ def area(x, y):
 def rounds(df):
     return set(zip(df.game_id, df["round"]))
 
-df = pd.read_csv(TEAM_FILE)
-df = df[(df["map"] == name) & (df.side == "defender")]
+def occupied_cells(casts):
+    positions = casts.dropna(subset=["x", "y"])
+    return [
+        {"x": x, "y": y}
+        for x, y in sorted({
+            (math.floor(float(row.x) / GRID_SIZE) * GRID_SIZE,
+             math.floor(float(row.y) / GRID_SIZE) * GRID_SIZE)
+            for row in positions.itertuples()
+        })
+    ]
+
+casts = pd.read_csv(TEAM_FILE)
+map_casts = casts[casts["map"] == name]
+cells = occupied_cells(map_casts)
+df = map_casts[map_casts.side == "defender"]
+buys = pd.read_csv(TEAM_FILE.replace("casts", "rounds"))
+buys = buys[(buys["map"] == name) & (buys.side == "defender")]
+kind = {(r.game_id, r["round"]): r.buy for _, r in buys.iterrows()}
 games = df.sort_values(["date", "series_id"]).game_id.drop_duplicates().tolist()
 print(f"{name}: {len(games)} games, {len(rounds(df))} defence rounds")
 
@@ -52,12 +73,47 @@ for (agent, ability), group in early.groupby(["agent", "ability"]):
         x, y = best.x, best.y
         results.append(dict(
             agent=agent, ability=ability, area=area(x, y),
-            older=f"{max(hits)}/{old_total}",
-            newer=f"{len(rounds(new[dist(new, x, y) <= RADIUS]))}/{new_total}",
+            spot={"x": int(round(float(x))), "y": int(round(float(y)))},
+            older={"count": max(hits), "total": old_total},
+            newer={"count": len(rounds(new[dist(new, x, y) <= RADIUS])),
+                   "total": new_total},
             rate=max(hits) / old_total))
+        # Split by buy type over all games: older/newer would be too thin
+        seen = rounds(group[dist(group, x, y) <= RADIUS])
+        all_played = rounds(df[df.game_id.isin(ordered)])
+        for b in ["pistol", "low", "full"]:
+            of_type = {k for k in all_played if kind.get(k) == b}
+            results[-1][b] = {"count": len(seen & of_type), "total": len(of_type)}
         old = old[dist(old, x, y) > RADIUS]
 
-if not results:
-    sys.exit("Nothing repeated often enough")
-out = pd.DataFrame(results).sort_values("rate", ascending=False).drop(columns="rate")
-print(out.head(12).to_string(index=False))
+results.sort(key=lambda result: result["rate"], reverse=True)
+if results:
+    display = []
+    for result in results:
+        row = {key: result[key] for key in ("agent", "ability", "area")}
+        row.update({key: f'{result[key]["count"]}/{result[key]["total"]}'
+                    for key in ("older", "newer", "pistol", "low", "full")})
+        display.append(row)
+    print(pd.DataFrame(display).head(12).to_string(index=False))
+else:
+    print("Nothing repeated often enough")
+
+payload = {
+    "map": name,
+    "team": "Cloud9 GC",
+    "side": "defender",
+    "grid_size": GRID_SIZE,
+    "cells": cells,
+    "sites": [
+        {"label": label, "x": x, "y": y}
+        for label, (x, y) in SITES[name].items()
+    ],
+    "tells": [
+        {key: value for key, value in result.items() if key != "rate"}
+        for result in results
+    ],
+}
+out_path = Path(__file__).resolve().parent / "web" / f"{name}.json"
+out_path.parent.mkdir(parents=True, exist_ok=True)
+out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+print(f"{len(results)} tells -> {out_path.relative_to(Path(__file__).resolve().parent)}")

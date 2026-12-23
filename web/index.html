@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lotus — Cloud9 GC defence tells</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">VALORANT · LOTUS</p>
+        <h1>Defence tells</h1>
+      </div>
+      <div class="context">
+        <p><strong>Data:</strong> Cloud9 GC defence</p>
+        <p>A spot marks where the player stood, not where the ability landed.</p>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="map-panel" aria-labelledby="map-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">OCCUPIED 200-UNIT CELLS</p>
+            <h2 id="map-heading">Lotus map</h2>
+          </div>
+          <p class="orientation">Screen right <b>+y</b><br>Screen up <b>+x</b></p>
+        </div>
+        <div class="map-frame">
+          <svg id="map" role="img" aria-label="Lotus map with bomb sites and tell spots" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid meet">
+            <title>Lotus map</title>
+            <desc>Map orientation: positive y points right and positive x points up.</desc>
+            <g id="cells-layer"></g>
+            <g id="sites-layer"></g>
+            <g id="tells-layer"></g>
+          </svg>
+        </div>
+        <p id="map-status" class="status" role="status">Loading map data…</p>
+      </section>
+
+      <aside class="tells-panel" aria-labelledby="tells-heading">
+        <div class="panel-heading tells-heading">
+          <div>
+            <p class="eyebrow">REPEATED EARLY CASTS</p>
+            <h2 id="tells-heading">Tells</h2>
+          </div>
+          <span id="tell-total" class="tell-total">—</span>
+        </div>
+        <div id="tell-list" class="tell-list" aria-label="Tell list"></div>
+        <section id="details" class="details" aria-live="polite">
+          <h3>Select a tell</h3>
+          <p>Choose an entry to highlight its player spot and see the round counts.</p>
+        </section>
+      </aside>
+    </main>
+    <footer>Counts are rounds observed / eligible defence rounds. No player names or raw cast events are shown.</footer>
+  </body>
+</html>

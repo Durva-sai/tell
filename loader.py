@@ -25,7 +25,7 @@ def load_series(row):
             # For other quality flags the interpolated position is unreliable
             if s["grid_event_id"] and s["quality"] == "ok":
                 supplement[s["grid_event_id"]] = s["interpolated"]
-    casts, ops = [], []
+    casts, ops, buys = [], [], []
     game_id = map_name = None
     rnd, live_since, players = 0, None, {}
     for env in lines(DATA / row["file"]):
@@ -35,6 +35,7 @@ def load_series(row):
                 bad = ev["target"]["id"]
                 casts = [c for c in casts if c["game_id"] != bad]
                 ops = [o for o in ops if o["game_id"] != bad]
+                buys = [b for b in buys if b["game_id"] != bad]
                 continue
             if kind == "series-started-game":
                 game_id, rnd = ev["target"]["id"], 0
@@ -46,6 +47,8 @@ def load_series(row):
                         continue
                     map_name = g["map"]["name"]
                     for t in g["teams"]:
+                        if t["name"] == TEAM:
+                            loadout, side = t["loadoutValue"], t["side"]
                         for p in t["players"]:
                             players[p["id"]] = dict(
                                 team=t["name"], side=t["side"], player=p["name"],
@@ -56,6 +59,9 @@ def load_series(row):
                         game_id=game_id, map=map_name, round=rnd)
             if kind == "round-ended-freezetime":
                 live_since = when(env["occurredAt"])
+                # Rounds 1 and 13 are pistols; 20,000 is about 4,000 per player
+                buy = "pistol" if rnd in (1, 13) else "full" if loadout >= 20000 else "low"
+                buys.append({**base, "side": side, "buy": buy})
                 for p in players.values():
                     if p["team"] == TEAM and "operator" in p["items"] and p["pos"]:
                         ops.append({**base, "side": p["side"], "player": p["player"],
@@ -70,7 +76,7 @@ def load_series(row):
                                   "seconds": None if secs is None else round(secs, 1),
                                   "x": round(s["position"]["x"]), "y": round(s["position"]["y"]),
                                   "aim_x": round(s["view"]["x"], 3), "aim_y": round(s["view"]["y"], 3)})
-    return casts, ops
+    return casts, ops, buys
 
 def save(name, rows):
     if not rows:
@@ -87,12 +93,14 @@ with open(DATA / "val" / "series.csv", encoding="utf-8") as f:
     matches = [r for r in csv.DictReader(f) if TEAM in r["teams"].split(" vs ")]
 if not matches:
     sys.exit(f"No matches found for {TEAM!r}")
-all_casts, all_ops = [], []
+all_casts, all_ops, all_buys = [], [], []
 for n, row in enumerate(matches, 1):
     print(f"[{n}/{len(matches)}] {row['teams']}", flush=True)
-    c, o = load_series(row)
+    c, o, b = load_series(row)
     all_casts += c
     all_ops += o
+    all_buys += b
 slug = TEAM.lower().replace(" ", "_")
 save(f"{slug}_casts.csv", all_casts)
 save(f"{slug}_operators.csv", all_ops)
+save(f"{slug}_rounds.csv", all_buys)
