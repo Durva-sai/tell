@@ -5053,6 +5053,12 @@
       "y": 5870
     }
   ],
+  "operators": [
+    {
+      "agent": "raze",
+      "count": 12
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

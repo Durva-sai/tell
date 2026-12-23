@@ -3757,6 +3757,12 @@
       "y": 6375
     }
   ],
+  "operators": [
+    {
+      "agent": "yoru",
+      "count": 2
+    }
+  ],
   "tells": [
     {
       "agent": "killjoy",

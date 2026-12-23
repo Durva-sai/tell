@@ -1988,6 +1988,12 @@
       "y": 4433
     }
   ],
+  "operators": [
+    {
+      "agent": "neon",
+      "count": 11
+    }
+  ],
   "tells": [
     {
       "agent": "vyse",

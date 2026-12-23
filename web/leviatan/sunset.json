@@ -2972,6 +2972,12 @@
       "y": 3781
     }
   ],
+  "operators": [
+    {
+      "agent": "raze",
+      "count": 2
+    }
+  ],
   "tells": [
     {
       "agent": "cypher",

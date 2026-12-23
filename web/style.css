@@ -64,6 +64,9 @@ h3 { font-size: 1rem; margin-bottom: 8px; }
 .status.error { color: #ffb5a8; }
 .tells-heading { flex: 0 0 auto; margin-bottom: 10px; }
 .tell-total { background: #26382c; border-radius: 999px; color: var(--green); font-size: 0.75rem; font-weight: 700; padding: 6px 10px; }
+.agent-filter { align-items: center; color: var(--muted); display: flex; flex: 0 0 auto; font-size: 0.75rem; gap: 8px; margin: 0 0 8px; }
+.agent-filter select { background: #111a15; border: 1px solid #3b5142; border-radius: 7px; color: #e8eee9; font: inherit; max-width: 220px; min-width: 0; padding: 5px 8px; }
+.agent-filter select:focus-visible { outline: 2px solid var(--bright); outline-offset: 2px; }
 .tell-list { display: flex; flex: 1 1 auto; flex-direction: column; gap: 5px; min-height: 0; overflow-y: auto; padding-right: 4px; }
 .tell-button { background: #1c2921; border: 1px solid transparent; border-radius: 10px; color: inherit; cursor: pointer; display: block; flex: 1 0 auto; font: inherit; padding: 3px 9px; text-align: left; width: 100%; }
 .tell-button:hover { border-color: #52745b; }
@@ -81,6 +84,13 @@ h3 { font-size: 1rem; margin-bottom: 8px; }
 .show-all:focus-visible { outline: 2px solid var(--bright); outline-offset: 2px; }
 .show-all[hidden] { display: none; }
 .empty-list { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+.operator-panel { border-top: 1px solid var(--line); flex: 0 0 auto; margin-top: 8px; padding-top: 7px; }
+.operator-panel h3 { font-size: 0.76rem; margin: 0 0 5px; }
+.operator-list { display: grid; gap: 3px 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 64px; overflow-y: auto; }
+.operator-row { align-items: center; background: #111a15; border-radius: 6px; color: #d3ded5; display: flex; font-size: 0.7rem; gap: 6px; justify-content: space-between; min-width: 0; padding: 3px 7px; }
+.operator-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.operator-row strong { color: var(--bright); font-variant-numeric: tabular-nums; }
+.operator-empty { color: var(--muted); font-size: 0.7rem; margin: 0; }
 .details { align-items: center; border-top: 1px solid var(--line); display: grid; flex: 0 0 auto; gap: 5px 12px; grid-template-columns: minmax(0, 1fr) auto auto; margin-top: 10px; padding-top: 10px; }
 .details h3 { font-size: 0.92rem; margin: 0; min-width: 0; }
 .details p { color: var(--muted); font-size: 0.76rem; line-height: 1.35; margin: 0; }

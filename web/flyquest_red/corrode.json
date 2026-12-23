@@ -2544,6 +2544,16 @@
       "y": 4081
     }
   ],
+  "operators": [
+    {
+      "agent": "fade",
+      "count": 4
+    },
+    {
+      "agent": "waylay",
+      "count": 4
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

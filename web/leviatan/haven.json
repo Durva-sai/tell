@@ -4909,6 +4909,32 @@
       "y": 6484
     }
   ],
+  "operators": [
+    {
+      "agent": "jett",
+      "count": 26
+    },
+    {
+      "agent": "neon",
+      "count": 14
+    },
+    {
+      "agent": "waylay",
+      "count": 7
+    },
+    {
+      "agent": "yoru",
+      "count": 4
+    },
+    {
+      "agent": "viper",
+      "count": 2
+    },
+    {
+      "agent": "omen",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

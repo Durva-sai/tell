@@ -2232,6 +2232,16 @@
       "y": 7286
     }
   ],
+  "operators": [
+    {
+      "agent": "jett",
+      "count": 17
+    },
+    {
+      "agent": "waylay",
+      "count": 4
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

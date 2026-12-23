@@ -3457,6 +3457,16 @@
       "y": 6162
     }
   ],
+  "operators": [
+    {
+      "agent": "neon",
+      "count": 11
+    },
+    {
+      "agent": "vyse",
+      "count": 3
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

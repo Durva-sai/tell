@@ -4717,6 +4717,28 @@
       "y": 5846
     }
   ],
+  "operators": [
+    {
+      "agent": "vyse",
+      "count": 6
+    },
+    {
+      "agent": "neon",
+      "count": 2
+    },
+    {
+      "agent": "raze",
+      "count": 2
+    },
+    {
+      "agent": "breach",
+      "count": 1
+    },
+    {
+      "agent": "yoru",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

@@ -4388,6 +4388,16 @@
       "y": 4497
     }
   ],
+  "operators": [
+    {
+      "agent": "yoru",
+      "count": 17
+    },
+    {
+      "agent": "fade",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "tejo",

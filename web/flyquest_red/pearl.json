@@ -3296,6 +3296,20 @@
       "y": 4430
     }
   ],
+  "operators": [
+    {
+      "agent": "neon",
+      "count": 14
+    },
+    {
+      "agent": "jett",
+      "count": 8
+    },
+    {
+      "agent": "killjoy",
+      "count": 2
+    }
+  ],
   "tells": [
     {
       "agent": "fade",

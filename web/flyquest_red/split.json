@@ -3356,6 +3356,32 @@
       "y": 7531
     }
   ],
+  "operators": [
+    {
+      "agent": "waylay",
+      "count": 17
+    },
+    {
+      "agent": "neon",
+      "count": 12
+    },
+    {
+      "agent": "raze",
+      "count": 6
+    },
+    {
+      "agent": "viper",
+      "count": 2
+    },
+    {
+      "agent": "skye",
+      "count": 1
+    },
+    {
+      "agent": "yoru",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "tejo",

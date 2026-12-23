@@ -1468,6 +1468,16 @@
       "y": 1820
     }
   ],
+  "operators": [
+    {
+      "agent": "yoru",
+      "count": 2
+    },
+    {
+      "agent": "gekko",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

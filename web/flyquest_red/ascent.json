@@ -3228,6 +3228,28 @@
       "y": 5752
     }
   ],
+  "operators": [
+    {
+      "agent": "jett",
+      "count": 16
+    },
+    {
+      "agent": "yoru",
+      "count": 9
+    },
+    {
+      "agent": "killjoy",
+      "count": 3
+    },
+    {
+      "agent": "brimstone",
+      "count": 1
+    },
+    {
+      "agent": "sova",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "killjoy",

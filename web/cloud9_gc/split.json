@@ -1504,6 +1504,20 @@
       "y": 7654
     }
   ],
+  "operators": [
+    {
+      "agent": "neon",
+      "count": 8
+    },
+    {
+      "agent": "vyse",
+      "count": 2
+    },
+    {
+      "agent": "deadlock",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

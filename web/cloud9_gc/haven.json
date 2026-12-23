@@ -2509,6 +2509,16 @@
       "y": 6333
     }
   ],
+  "operators": [
+    {
+      "agent": "neon",
+      "count": 7
+    },
+    {
+      "agent": "yoru",
+      "count": 4
+    }
+  ],
   "tells": [
     {
       "agent": "cypher",

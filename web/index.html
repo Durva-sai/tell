@@ -54,7 +54,17 @@
           </div>
           <span id="tell-total" class="tell-total">—</span>
         </div>
+        <label class="agent-filter" for="agent-filter">
+          Agent
+          <select id="agent-filter">
+            <option value="">All agents</option>
+          </select>
+        </label>
         <div id="tell-list" class="tell-list" aria-label="Tell list"></div>
+        <section class="operator-panel" aria-labelledby="operator-heading">
+          <h3 id="operator-heading">Defence Operator rounds</h3>
+          <div id="operator-list" class="operator-list"></div>
+        </section>
         <button id="card-open" class="show-all" type="button">Match card</button>
         <button id="show-all" class="show-all" type="button" hidden>Show all</button>
       </aside>

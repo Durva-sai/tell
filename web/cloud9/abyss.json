@@ -1900,6 +1900,12 @@
       "y": 4668
     }
   ],
+  "operators": [
+    {
+      "agent": "jett",
+      "count": 6
+    }
+  ],
   "tells": [
     {
       "agent": "astra",

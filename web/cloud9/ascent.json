@@ -2028,6 +2028,16 @@
       "y": 5592
     }
   ],
+  "operators": [
+    {
+      "agent": "yoru",
+      "count": 13
+    },
+    {
+      "agent": "vyse",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "vyse",

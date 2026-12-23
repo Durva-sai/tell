@@ -3372,6 +3372,16 @@
       "y": 4555
     }
   ],
+  "operators": [
+    {
+      "agent": "jett",
+      "count": 26
+    },
+    {
+      "agent": "sova",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "astra",

@@ -3981,6 +3981,28 @@
       "y": 6395
     }
   ],
+  "operators": [
+    {
+      "agent": "neon",
+      "count": 34
+    },
+    {
+      "agent": "jett",
+      "count": 10
+    },
+    {
+      "agent": "omen",
+      "count": 2
+    },
+    {
+      "agent": "sova",
+      "count": 2
+    },
+    {
+      "agent": "viper",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

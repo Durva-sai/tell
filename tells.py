@@ -92,6 +92,19 @@ df = map_casts[map_casts.side == "defender"]
 buys = pd.read_csv(TEAM_FILE.replace("casts", "rounds"))
 buys = buys[(buys["map"] == name) & (buys.side == "defender")]
 kind = {(r.game_id, r["round"]): r.buy for _, r in buys.iterrows()}
+operator_path = Path(TEAM_FILE.replace("casts", "operators"))
+if operator_path.exists():
+    operator_rows = pd.read_csv(operator_path)
+    operator_rows = operator_rows[(operator_rows["map"] == name) &
+                                  (operator_rows.side == "defender")]
+    operator_totals = (operator_rows.groupby("agent").size().rename("count")
+                       .reset_index().sort_values(["count", "agent"], ascending=[False, True]))
+    operators = [
+        {"agent": row.agent, "count": int(row["count"])}
+        for _, row in operator_totals.iterrows()
+    ]
+else:
+    operators = []
 games = df.sort_values(["date", "series_id"]).game_id.drop_duplicates().tolist()
 print(f"{name}: {len(games)} games, {len(rounds(df))} defence rounds")
 
@@ -155,6 +168,7 @@ payload = {
         {"label": label, "x": round(turn(x, y)[0]), "y": round(turn(x, y)[1])}
         for label, (x, y) in SITES.items()
     ],
+    "operators": operators,
     "tells": [
         {key: value for key, value in result.items() if key != "rate"}
         for result in results

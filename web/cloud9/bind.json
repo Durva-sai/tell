@@ -1072,6 +1072,16 @@
       "y": 1971
     }
   ],
+  "operators": [
+    {
+      "agent": "raze",
+      "count": 11
+    },
+    {
+      "agent": "brimstone",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

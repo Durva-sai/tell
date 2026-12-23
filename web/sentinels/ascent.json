@@ -2968,6 +2968,20 @@
       "y": 5633
     }
   ],
+  "operators": [
+    {
+      "agent": "jett",
+      "count": 4
+    },
+    {
+      "agent": "yoru",
+      "count": 4
+    },
+    {
+      "agent": "waylay",
+      "count": 2
+    }
+  ],
   "tells": [
     {
       "agent": "omen",

@@ -9,9 +9,12 @@ const showAllButton = document.querySelector("#show-all");
 const detailsElement = document.querySelector("#details");
 const totalElement = document.querySelector("#tell-total");
 const statusElement = document.querySelector("#map-status");
+const agentFilterElement = document.querySelector("#agent-filter");
+const operatorListElement = document.querySelector("#operator-list");
 
 let data;
 let selectedIndex = -1;
+let selectedAgent = "";
 let showAllTells = false;
 const INITIAL_TELL_COUNT = 8;
 
@@ -38,7 +41,12 @@ function mapUnitsPerPixel() {
 }
 
 function visibleTells() {
-  return showAllTells ? data.tells : data.tells.slice(0, INITIAL_TELL_COUNT);
+  const tells = filteredTells();
+  return showAllTells ? tells : tells.slice(0, INITIAL_TELL_COUNT);
+}
+
+function filteredTells() {
+  return selectedAgent ? data.tells.filter(tell => tell.agent === selectedAgent) : data.tells;
 }
 
 function renderMap() {
@@ -233,13 +241,16 @@ function renderDetails(tell) {
 
 function renderList() {
   listElement.replaceChildren();
-  totalElement.textContent = `Top ${Math.min(INITIAL_TELL_COUNT, data.tells.length)} of ${data.tells.length}`;
-  showAllButton.hidden = data.tells.length <= INITIAL_TELL_COUNT;
+  const tells = filteredTells();
+  totalElement.textContent = `Top ${Math.min(INITIAL_TELL_COUNT, tells.length)} of ${tells.length}`;
+  showAllButton.hidden = tells.length <= INITIAL_TELL_COUNT;
   showAllButton.textContent = showAllTells ? "Show top 8" : "Show all";
-  if (!data.tells.length) {
+  if (!tells.length) {
     const empty = document.createElement("p");
     empty.className = "empty-list";
-    empty.textContent = "No repeated early defensive casts met the current threshold.";
+    empty.textContent = data.tells.length
+      ? `No tells for ${displayName(selectedAgent)}.`
+      : "No repeated early defensive casts met the current threshold.";
     listElement.append(empty);
     return;
   }
@@ -267,14 +278,64 @@ function renderList() {
   });
 }
 
+function fillAgentFilter() {
+  const agents = [...new Set(data.tells.map(tell => tell.agent))]
+    .sort((a, b) => displayName(a).localeCompare(displayName(b)));
+  agentFilterElement.replaceChildren(new Option("All agents", ""));
+  for (const agent of agents) agentFilterElement.add(new Option(displayName(agent), agent));
+  agentFilterElement.value = "";
+  selectedAgent = "";
+}
+
+function renderOperators() {
+  operatorListElement.replaceChildren();
+  const operators = Array.isArray(data.operators) ? data.operators : [];
+  if (!operators.length) {
+    const empty = document.createElement("p");
+    empty.className = "operator-empty";
+    empty.textContent = "No defence Operator rounds recorded.";
+    operatorListElement.append(empty);
+    return;
+  }
+  for (const total of operators) {
+    const row = document.createElement("div");
+    row.className = "operator-row";
+    const agent = document.createElement("span");
+    agent.textContent = displayName(total.agent);
+    const count = document.createElement("strong");
+    count.textContent = String(total.count);
+    row.append(agent, count);
+    operatorListElement.append(row);
+  }
+}
+
+function renderEmptyDetails() {
+  detailsElement.replaceChildren();
+  const heading = document.createElement("h3");
+  heading.textContent = "No tell selected";
+  const message = document.createElement("p");
+  message.textContent = "Choose another agent to see a tell and its round counts.";
+  detailsElement.append(heading, message);
+}
+
 showAllButton.addEventListener("click", () => {
   showAllTells = !showAllTells;
   if (!showAllTells && selectedIndex >= INITIAL_TELL_COUNT) selectedIndex = 0;
   renderList();
   if (selectedIndex >= 0) {
-    renderDetails(data.tells[selectedIndex]);
+    renderDetails(filteredTells()[selectedIndex]);
     renderTellMarkers();
   }
+});
+
+agentFilterElement.addEventListener("change", () => {
+  selectedAgent = agentFilterElement.value;
+  showAllTells = false;
+  selectedIndex = filteredTells().length ? 0 : -1;
+  renderList();
+  if (selectedIndex >= 0) renderDetails(filteredTells()[selectedIndex]);
+  else renderEmptyDetails();
+  renderTellMarkers();
 });
 
 // Generic advice by ability type, not something measured from the data
@@ -336,8 +397,10 @@ function openCard() {
 document.querySelector("#card-open").addEventListener("click", () => data && openCard());
 
 function selectTell(index) {
+  const tells = filteredTells();
+  if (index < 0 || index >= tells.length) return;
   selectedIndex = index;
-  const tell = data.tells[index];
+  const tell = tells[index];
   renderList();
   renderDetails(tell);
   renderTellMarkers();
@@ -360,8 +423,10 @@ async function loadData(team, name) {
     const response = await fetch(`${team}/${name}.json`);
     if (!response.ok) throw new Error(`Could not load ${name}.json (${response.status})`);
     data = await response.json();
+    fillAgentFilter();
     renderMap();
     renderList();
+    renderOperators();
     const small = data.games < 5;
     document.querySelector("#data-label").textContent =
       `${teamName} defence, ${data.first} to ${data.last}`;
@@ -378,6 +443,7 @@ async function loadData(team, name) {
     message.className = "empty-list";
     message.textContent = "Generate the aggregate data file, then reload this page.";
     listElement.append(message);
+    operatorListElement.replaceChildren();
     totalElement.textContent = "—";
     console.error(error);
   }

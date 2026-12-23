@@ -2004,6 +2004,16 @@
       "y": 4554
     }
   ],
+  "operators": [
+    {
+      "agent": "neon",
+      "count": 2
+    },
+    {
+      "agent": "yoru",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "astra",

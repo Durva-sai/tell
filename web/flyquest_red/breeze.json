@@ -2748,6 +2748,16 @@
       "y": 6409
     }
   ],
+  "operators": [
+    {
+      "agent": "jett",
+      "count": 14
+    },
+    {
+      "agent": "chamber",
+      "count": 9
+    }
+  ],
   "tells": [
     {
       "agent": "yoru",

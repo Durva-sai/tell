@@ -2548,6 +2548,16 @@
       "y": 4042
     }
   ],
+  "operators": [
+    {
+      "agent": "neon",
+      "count": 2
+    },
+    {
+      "agent": "vyse",
+      "count": 2
+    }
+  ],
   "tells": [
     {
       "agent": "vyse",

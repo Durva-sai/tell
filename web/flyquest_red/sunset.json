@@ -1504,6 +1504,7 @@
       "y": 3897
     }
   ],
+  "operators": [],
   "tells": [
     {
       "agent": "cypher",

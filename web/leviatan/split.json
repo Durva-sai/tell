@@ -3324,6 +3324,24 @@
       "y": 7322
     }
   ],
+  "operators": [
+    {
+      "agent": "raze",
+      "count": 15
+    },
+    {
+      "agent": "yoru",
+      "count": 4
+    },
+    {
+      "agent": "neon",
+      "count": 2
+    },
+    {
+      "agent": "cypher",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

@@ -3264,6 +3264,20 @@
       "y": 1958
     }
   ],
+  "operators": [
+    {
+      "agent": "waylay",
+      "count": 8
+    },
+    {
+      "agent": "chamber",
+      "count": 6
+    },
+    {
+      "agent": "yoru",
+      "count": 4
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

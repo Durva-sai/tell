@@ -3572,6 +3572,20 @@
       "y": 5748
     }
   ],
+  "operators": [
+    {
+      "agent": "jett",
+      "count": 17
+    },
+    {
+      "agent": "yoru",
+      "count": 6
+    },
+    {
+      "agent": "omen",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "cypher",

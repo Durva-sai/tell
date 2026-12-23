@@ -3653,6 +3653,20 @@
       "y": 6033
     }
   ],
+  "operators": [
+    {
+      "agent": "fade",
+      "count": 1
+    },
+    {
+      "agent": "raze",
+      "count": 1
+    },
+    {
+      "agent": "waylay",
+      "count": 1
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

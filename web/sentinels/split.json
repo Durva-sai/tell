@@ -3604,6 +3604,12 @@
       "y": 7529
     }
   ],
+  "operators": [
+    {
+      "agent": "yoru",
+      "count": 3
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

@@ -2764,6 +2764,20 @@
       "y": 1955
     }
   ],
+  "operators": [
+    {
+      "agent": "chamber",
+      "count": 7
+    },
+    {
+      "agent": "raze",
+      "count": 6
+    },
+    {
+      "agent": "viper",
+      "count": 3
+    }
+  ],
   "tells": [
     {
       "agent": "viper",

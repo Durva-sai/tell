@@ -2012,6 +2012,12 @@
       "y": 11268
     }
   ],
+  "operators": [
+    {
+      "agent": "neon",
+      "count": 11
+    }
+  ],
   "tells": [
     {
       "agent": "viper",
