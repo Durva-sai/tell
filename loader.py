@@ -25,7 +25,7 @@ def load_series(row):
             # For other quality flags the interpolated position is unreliable
             if s["grid_event_id"] and s["quality"] == "ok":
                 supplement[s["grid_event_id"]] = s["interpolated"]
-    casts, ops, buys = [], [], []
+    casts, ops, buys, marks = [], [], [], []
     game_id = map_name = None
     rnd, live_since, players = 0, None, {}
     for env in lines(DATA / row["file"]):
@@ -36,6 +36,7 @@ def load_series(row):
                 casts = [c for c in casts if c["game_id"] != bad]
                 ops = [o for o in ops if o["game_id"] != bad]
                 buys = [b for b in buys if b["game_id"] != bad]
+                marks = [m for m in marks if m["game_id"] != bad]
                 continue
             if kind == "series-started-game":
                 game_id, rnd = ev["target"]["id"], 0
@@ -63,9 +64,17 @@ def load_series(row):
                 buy = "pistol" if rnd in (1, 13) else "full" if loadout >= 20000 else "low"
                 buys.append({**base, "side": side, "buy": buy})
                 for p in players.values():
+                    if p["pos"]:
+                        marks.append({**base, "kind": p["side"], "x": round(p["pos"]["x"]),
+                                      "y": round(p["pos"]["y"])})
+                for p in players.values():
                     if p["team"] == TEAM and "operator" in p["items"] and p["pos"]:
                         ops.append({**base, "side": p["side"], "player": p["player"],
                                     "agent": p["agent"]})
+            if kind == "player-completed-plantBomb":
+                pos = ev["actor"]["state"].get("game", {}).get("position")
+                if pos:
+                    marks.append({**base, "kind": "plant", "x": round(pos["x"]), "y": round(pos["y"])})
             if kind == "player-used-ability":
                 p = players.get(ev["actor"]["id"])
                 s = supplement.get(ev["id"])
@@ -76,7 +85,7 @@ def load_series(row):
                                   "seconds": None if secs is None else round(secs, 1),
                                   "x": round(s["position"]["x"]), "y": round(s["position"]["y"]),
                                   "aim_x": round(s["view"]["x"], 3), "aim_y": round(s["view"]["y"], 3)})
-    return casts, ops, buys
+    return casts, ops, buys, marks
 
 def save(name, rows):
     if not rows:
@@ -93,14 +102,16 @@ with open(DATA / "val" / "series.csv", encoding="utf-8") as f:
     matches = [r for r in csv.DictReader(f) if TEAM in r["teams"].split(" vs ")]
 if not matches:
     sys.exit(f"No matches found for {TEAM!r}")
-all_casts, all_ops, all_buys = [], [], []
+all_casts, all_ops, all_buys, all_marks = [], [], [], []
 for n, row in enumerate(matches, 1):
     print(f"[{n}/{len(matches)}] {row['teams']}", flush=True)
-    c, o, b = load_series(row)
+    c, o, b, m = load_series(row)
     all_casts += c
     all_ops += o
     all_buys += b
+    all_marks += m
 slug = TEAM.lower().replace(" ", "_")
 save(f"{slug}_casts.csv", all_casts)
 save(f"{slug}_operators.csv", all_ops)
 save(f"{slug}_rounds.csv", all_buys)
+save(f"{slug}_marks.csv", all_marks)

@@ -11,21 +11,59 @@ RADIUS = 500      # game units (5 m): casts this close count as the same spot
 MIN_ROUNDS = 4    # ignore anything seen fewer times in the older games
 GRID_SIZE = 200
 
-# Bomb site centres, estimated from plant positions
-SITES = {"lotus": {"A": (7707, 6162), "B": (6676, 159), "C": (6390, -4768)}}
+# Site letters from left to right, attacker spawn at the bottom.
+# Add a map here only after checking it against a labelled map.
+LETTERS = {"lotus": "CBA"}
+THREE_SITES = {"haven", "lotus"}
+WEB = Path(__file__).resolve().parent / "web"
 
 name = sys.argv[1] if len(sys.argv) > 1 else "lotus"
-if name not in SITES:
-    sys.exit(f"No site positions for {name!r} yet")
+marks = pd.read_csv(TEAM_FILE.replace("casts", "marks"))
+marks = marks[marks["map"] == name]
+if marks.empty:
+    sys.exit(f"No data for {name!r}")
+
+# "Up" runs from attacker spawn to defender spawn, snapped to 90 degrees
+spawn = marks[marks.kind != "plant"].groupby("kind")[["x", "y"]].mean()
+dx, dy = spawn.loc["defender"] - spawn.loc["attacker"]
+ux, uy = (math.copysign(1, dx), 0) if abs(dx) >= abs(dy) else (0, math.copysign(1, dy))
+
+def turn(x, y):
+    """Return (up, right) so that every map has attackers at the bottom."""
+    return x * ux + y * uy, -x * uy + y * ux
+
+def cluster(points, k):
+    """Small k-means with a repeatable farthest-point start."""
+    centres = [points[0]]
+    while len(centres) < k:
+        centres.append(max(points, key=lambda p: min(math.dist(p, c) for c in centres)))
+    for _ in range(30):
+        groups = [[] for _ in centres]
+        for p in points:
+            groups[min(range(k), key=lambda i: math.dist(p, centres[i]))].append(p)
+        centres = [tuple(sum(v) / len(g) for v in zip(*g)) if g else c
+                   for g, c in zip(groups, centres)]
+    return centres
+
+plants = list(marks[marks.kind == "plant"][["x", "y"]].itertuples(index=False, name=None))
+count = 3 if name in THREE_SITES else 2
+if len(plants) < count:
+    sys.exit(f"Not enough plants on {name!r}")
+centres = sorted(cluster(plants, count), key=lambda c: turn(*c)[1])
+letters = LETTERS.get(name, "123"[:count])
+SITES = dict(zip(letters, centres))
 
 def dist(df, x, y):
     return ((df.x - x) ** 2 + (df.y - y) ** 2) ** 0.5
 
 def area(x, y):
-    site, (sx, sy) = min(SITES[name].items(),
+    site, (sx, sy) = min(SITES.items(),
                          key=lambda s: (x - s[1][0]) ** 2 + (y - s[1][1]) ** 2)
     near = ((x - sx) ** 2 + (y - sy) ** 2) ** 0.5 < 1500
-    return f"{site} site" if near else f"toward {site}"
+    label = site if site.isalpha() else f"site {site}"
+    if near:
+        return f"{site} site" if site.isalpha() else label
+    return f"toward {label}"
 
 def rounds(df):
     return set(zip(df.game_id, df["round"]))
@@ -43,7 +81,8 @@ def occupied_cells(casts):
 
 casts = pd.read_csv(TEAM_FILE)
 map_casts = casts[casts["map"] == name]
-cells = occupied_cells(map_casts)
+up, right = turn(map_casts.x, map_casts.y)
+cells = occupied_cells(map_casts.assign(x=up, y=right))
 df = map_casts[map_casts.side == "defender"]
 buys = pd.read_csv(TEAM_FILE.replace("casts", "rounds"))
 buys = buys[(buys["map"] == name) & (buys.side == "defender")]
@@ -73,7 +112,7 @@ for (agent, ability), group in early.groupby(["agent", "ability"]):
         x, y = best.x, best.y
         results.append(dict(
             agent=agent, ability=ability, area=area(x, y),
-            spot={"x": int(round(float(x))), "y": int(round(float(y)))},
+            spot={k: int(round(float(v))) for k, v in zip("xy", turn(x, y))},
             older={"count": max(hits), "total": old_total},
             newer={"count": len(rounds(new[dist(new, x, y) <= RADIUS])),
                    "total": new_total},
@@ -105,15 +144,21 @@ payload = {
     "grid_size": GRID_SIZE,
     "cells": cells,
     "sites": [
-        {"label": label, "x": x, "y": y}
-        for label, (x, y) in SITES[name].items()
+        {"label": label, "x": round(turn(x, y)[0]), "y": round(turn(x, y)[1])}
+        for label, (x, y) in SITES.items()
     ],
     "tells": [
         {key: value for key, value in result.items() if key != "rate"}
         for result in results
     ],
 }
-out_path = Path(__file__).resolve().parent / "web" / f"{name}.json"
+out_path = WEB / f"{name}.json"
+if not results:
+    sys.exit(0)  # too little data: no page for this map
 out_path.parent.mkdir(parents=True, exist_ok=True)
 out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 print(f"{len(results)} tells -> {out_path.relative_to(Path(__file__).resolve().parent)}")
+# The web page lists every map that has at least one tell
+ready = [p.stem for p in sorted(WEB.glob("*.json"))
+         if p.stem != "maps" and json.loads(p.read_text(encoding="utf-8"))["tells"]]
+(WEB / "maps.json").write_text(json.dumps(ready) + "\n", encoding="utf-8")

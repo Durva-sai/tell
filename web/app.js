@@ -280,10 +280,20 @@ function selectTell(index) {
   renderTellMarkers();
 }
 
-async function loadData() {
+async function loadData(name) {
+  selectedIndex = -1;
+  showAllTells = false;
+  statusElement.classList.remove("error");
+  const title = displayName(name);
+  document.title = `${title} — Cloud9 GC defence tells`;
+  document.querySelector(".page-header .eyebrow").textContent = `VALORANT · ${title.toUpperCase()}`;
+  document.querySelector("#map-heading").textContent = `${title} map`;
+  mapElement.setAttribute("aria-label", `${title} map with bomb sites and tell spots`);
+  mapElement.querySelector("title").textContent = `${title} map`;
+  mapElement.querySelector("desc").textContent = `Bomb sites and repeated player positions on ${title}.`;
   try {
-    const response = await fetch("lotus.json");
-    if (!response.ok) throw new Error(`Could not load lotus.json (${response.status})`);
+    const response = await fetch(`${name}.json`);
+    if (!response.ok) throw new Error(`Could not load ${name}.json (${response.status})`);
     data = await response.json();
     renderMap();
     renderList();
@@ -302,4 +312,19 @@ async function loadData() {
   }
 }
 
-loadData();
+async function start() {
+  const select = document.querySelector("#map-select");
+  let maps = ["lotus"];
+  try {
+    const response = await fetch("maps.json");
+    if (response.ok) maps = await response.json();
+  } catch (error) {
+    console.error(error);
+  }
+  for (const name of maps) select.add(new Option(displayName(name), name));
+  select.value = maps.includes("lotus") ? "lotus" : maps[0];
+  select.addEventListener("change", () => loadData(select.value));
+  loadData(select.value);
+}
+
+start();
