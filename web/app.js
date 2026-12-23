@@ -277,6 +277,64 @@ showAllButton.addEventListener("click", () => {
   }
 });
 
+// Generic advice by ability type, not something measured from the data
+const COUNTERS = [
+  [/trapwire|cyber cage|cyber-cage|alarmbot|turret|sonic|razorvine|shear|nanoswarm|barrier/i,
+   "Clear this area with utility before entering."],
+  [/recon|haunt|spycam|drone|trailblazer|prowler/i,
+   "Expect early scouting. Break it or wait before moving in."],
+  [/cover|cloud|screen|nebula|smoke|stars/i,
+   "Expect a blocked sightline. Plan the entry around it."],
+];
+
+function cardTells() {
+  // Enough rounds, not faded, and not something they do almost every round
+  const rate = part => part.count / part.total;
+  return data.tells
+    .filter(tell => tell.older.total >= 10 && tell.newer.total >= 10)
+    .filter(tell => tellTrend(tell) !== "Faded" && rate(tell.newer) >= 0.3)
+    .filter(tell => !(rate(tell.older) >= 0.9 && rate(tell.newer) >= 0.9))
+    .sort((a, b) => rate(b.newer) - rate(a.newer))
+    .slice(0, 3);
+}
+
+function addText(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+function openCard() {
+  const card = document.querySelector("#card");
+  card.replaceChildren();
+  addText(card, "h2", `${document.querySelector("#data-label").textContent}`);
+  addText(card, "p", `${displayName(data.map)}: ${data.games} games` +
+    (data.games < 5 ? " (small sample)" : ""));
+  const tells = cardTells();
+  const list = addText(card, "ol", "");
+  for (const tell of tells) {
+    const item = addText(list, "li", "");
+    addText(item, "strong", `${tellName(tell)}, ${tell.area}`);
+    addText(item, "p", `Newer games: ${tell.newer.count} of ${tell.newer.total} rounds. ` +
+      `Older: ${tell.older.count} of ${tell.older.total}. ` +
+      `Pistol: ${tell.pistol.count} of ${tell.pistol.total}.`);
+    const counter = COUNTERS.find(([pattern]) => pattern.test(tell.ability));
+    if (counter) addText(item, "p", `Suggestion: ${counter[1]}`);
+  }
+  if (!tells.length) addText(card, "p", "No tell is reliable enough for this map yet.");
+  addText(card, "p", "Selection: 10 or more rounds in each half, not faded, " +
+    "seen in at least 30% of newer rounds, near-automatic casts left out. " +
+    "Suggestions are general advice, not measured results.").className = "card-note";
+  const actions = addText(card, "div", "");
+  actions.className = "card-actions";
+  addText(actions, "button", "Print").addEventListener("click", () => window.print());
+  addText(actions, "button", "Close").addEventListener("click", () => card.close());
+  card.showModal();
+}
+
+document.querySelector("#card-open").addEventListener("click", () => data && openCard());
+
 function selectTell(index) {
   selectedIndex = index;
   const tell = data.tells[index];

@@ -114,3 +114,16 @@ footer { color: #829287; font-size: 0.75rem; margin: 0; }
   .details .newer-summary { grid-column: 1; }
   .count-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+#card { background: #fff; border: 0; border-radius: 12px; color: #111; max-width: 640px; padding: 24px 28px; width: 92vw; }
+#card::backdrop { background: rgba(0, 0, 0, 0.65); }
+#card li { margin-bottom: 14px; }
+#card li p { margin: 4px 0 0; }
+.card-note { color: #555; font-size: 0.75rem; }
+.card-actions { display: flex; gap: 10px; }
+.card-actions button { cursor: pointer; font: inherit; padding: 6px 16px; }
+@media print {
+  body { display: block; height: auto; overflow: visible; }
+  body > :not(#card) { display: none !important; }
+  #card { max-width: none; position: static; width: auto; }
+  .card-actions { display: none; }
+}
