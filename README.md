@@ -1,49 +1,67 @@
-# tell
+# Tell: VALORANT anti-strat scouting that checks its own patterns
 
-`loader.py` extracts one team's ability casts and Operator rounds from GRID
-event feeds and writes them as CSV files.
+**Live demo:** https://durva-sai.github.io/tell/
 
-## Requirements
+Entry for the Cloud9 x JetBrains Sky’s The Limit Hackathon 2026, Category 1.
 
-- Python 3
-- The `zstandard` package:
+## The problem
 
-  ```sh
-  python -m pip install zstandard
-  ```
+A coach preparing for an opponent needs to know what that team does predictably on defence. A heatmap shows where things happened, but not whether the habit is still there in later matches.
 
-- A GRID data directory containing `val/series.csv` and the compressed JSONL
-  event and ability-supplement files referenced by that CSV.
+## What Tell does
 
-By default, the loader looks for data in
-`/workspaces/stl-hackathon-2026-grid-starter`. Pass a different data directory
-as the second argument if yours is elsewhere.
+- Pick a team and a map.
+- See repeated early ability casts, with the spot the player stood on.
+- See whether each habit **held**, **grew** or **faded** between older and newer games.
+- See how often it appears on pistol, low-buy and full-buy rounds.
+- Open a printable **match card** with up to three tells.
 
-## Run
+Example: Cloud9 on Lotus (January to August 2025). A Cypher Trapwire spot at C appeared in 8 of 14 older rounds and 9 of 15 newer rounds.
 
-From this repository, run:
+## Method
 
-```sh
-python loader.py "Cloud9 GC" /path/to/grid-data
+1. Use defence casts from the buy phase or the first 20 seconds of a round.
+2. Treat casts by the same agent and ability within 5 metres as one spot.
+3. Split the games in which that agent was played into an older and a newer half.
+4. Find spots in the older half (at least 4 rounds), then count them in the newer half.
+5. Label a change of less than 10 percentage points “Held”; otherwise “Grew” or “Faded”.
+
+Buy types: rounds 1 and 13 are pistol rounds. Other rounds are “full” at 20,000 credits or more of team equipment, and “low” below that.
+
+The match card needs at least 10 rounds in each half, excludes faded tells and casts seen in 90% or more of both halves, and requires 30% or more of newer rounds.
+
+## Limits
+
+- A spot is where the player **stood**, not where the ability landed.
+- Some samples are small. Maps with fewer than 5 games show a warning.
+- The match card ranks tells using the newer games, so its picks are not an independent test.
+- Counter suggestions are general advice by ability type. They are not measured from the data.
+- Results mix opponents, patches and possibly roster changes.
+- Site letters are not yet verified for Abyss, Ascent, Bind, Breeze, Corrode, Icebox and Sunset.
+- Fracture is not supported.
+
+## Run it
+
+The GRID data is licensed for the hackathon and is **not** in this repository. Get it from [the official starter repository](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter) and place that folder next to this one, under `/workspaces` (the layout in GitHub Codespaces).
+
+```bash
+pip install zstandard pandas
+python build.py
+python -m http.server 8000 --directory web
 ```
 
-The first argument is the team name; it defaults to `Cloud9 GC` if omitted.
-The loader selects series whose `teams` field contains that exact team name.
-The second argument is the data directory and defaults to the path above.
+The web page holds only aggregated counts and a coarse map outline.
 
-The loader writes `data/<team>_casts.csv` and
-`data/<team>_operators.csv` under the current working directory, using a
-lowercase team name with spaces replaced by underscores. To keep generated CSV
-files out of this repository, run it from a separate output directory, for
-example:
+## Built with
 
-```sh
-mkdir -p /tmp/grid-output
-cd /tmp/grid-output
-python /path/to/tell/loader.py "Cloud9 GC" /path/to/grid-data
-```
+- Python and pandas for the analysis
+- Plain JavaScript, HTML and CSS for the web page
+- GitHub Codespaces and GitHub Pages
 
-The casts CSV contains event, player, ability, timing, position, and aim
-columns. The operators CSV records player and map details for rounds where a
-team player holds an Operator at the start of live play. If no rows are found
-for an output, the loader prints a message and does not create that CSV.
+## How AI was used
+
+- **JetBrains Junie** wrote the first version of the web screen and made its layout improvements, from written prompts.
+- **Claude** (Anthropic), in a chat, helped plan the project and wrote the data loader, tell detection, team selector and match card.
+- I ran each step, checked the results, confirmed the site names and published the site.
+
+Match data provided by GRID. This project is not endorsed by Riot Games.
